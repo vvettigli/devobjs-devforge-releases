@@ -9,14 +9,19 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "${REPO_ROOT}"
 
 BIN_PATH=""
+OFFLINE=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --bin)
       BIN_PATH="${2:-}"
       shift 2
       ;;
+    --offline)
+      OFFLINE=true
+      shift
+      ;;
     *)
-      echo "Usage: $0 [--bin <path-to-native-binary>]" >&2
+      echo "Usage: $0 [--bin <path-to-native-binary>] [--offline]" >&2
       exit 2
       ;;
   esac
@@ -78,13 +83,49 @@ grep -q "features=convert,render" <<<"${RENDERED}"
 grep -q "Città è così" <<<"${RENDERED}"
 echo "[OK] render Pebble (multi-data + include + --var + UTF-8)"
 
-# 6. Negative check: unsupported engine exits non-zero
+# 6. k8s generate from descriptive file + runtime --defaults override
+K8S_OUT="$("${DFG_CMD[@]}" k8s generate \
+  -f samples/k8s/app.yaml \
+  --defaults samples/k8s/custom-defaults.yaml)"
+grep -q "Deployment" <<<"${K8S_OUT}"
+grep -q "platform-team" <<<"${K8S_OUT}"
+grep -q "Exact" <<<"${K8S_OUT}"
+echo "[OK] k8s generate (-f + --defaults)"
+
+# 7. k8s validate (pipe generated multi-document YAML with --strict --offline)
+K8S_VAL="$(printf '%s' "${K8S_OUT}" | "${DFG_CMD[@]}" k8s validate --strict --offline -)"
+grep -q "4 total, 4 valid, 0 invalid, 0 skipped" <<<"${K8S_VAL}"
+echo "[OK] k8s validate (--strict --offline -)"
+
+K8S_VAL_JSON="$(printf '%s' "${K8S_OUT}" | "${DFG_CMD[@]}" k8s validate --strict --offline --output json -)"
+grep -Eq '"valid"\s*:\s*4' <<<"${K8S_VAL_JSON}"
+grep -Eq '"invalid"\s*:\s*0' <<<"${K8S_VAL_JSON}"
+echo "[OK] k8s validate (--output json)"
+
+# 8. Online schema download + local cache check (disabled with --offline)
+if [[ "${OFFLINE}" == "true" ]]; then
+  echo "[SKIP] k8s validate online schema download (--offline)"
+else
+  TEMP_CACHE="$(mktemp -d)"
+  trap 'rm -rf "${TEMP_CACHE}"' EXIT
+  K8S_ONLINE="$(printf 'apiVersion: v1\nkind: Namespace\nmetadata:\n  name: smoke-ns\n' | "${DFG_CMD[@]}" k8s validate --strict --cache-dir "${TEMP_CACHE}" -)"
+  grep -q "1 total, 1 valid, 0 invalid, 0 skipped" <<<"${K8S_ONLINE}"
+  CACHED_SCHEMA="${TEMP_CACHE}/v1.31.0-standalone-strict/namespace-v1.json"
+  [[ -f "${CACHED_SCHEMA}" ]] || { echo "Expected downloaded schema to be cached at: ${CACHED_SCHEMA}" >&2; exit 1; }
+  echo "[OK] k8s validate online schema download + cache (namespace-v1.json)"
+fi
+
+# 9. Negative checks: unsupported engine (exit != 0) and invalid k8s manifest (exit 1)
 set +e
 echo "hello" | "${DFG_CMD[@]}" render --engine unknown - >/dev/null 2>&1
 BAD_EXIT=$?
+printf 'apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: bad\nspec:\n  replicas: "two"\n' | "${DFG_CMD[@]}" k8s validate --strict --offline - >/dev/null 2>&1
+BAD_K8S_EXIT=$?
 set -e
 [[ ${BAD_EXIT} -ne 0 ]] || { echo "Expected non-zero exit code for unsupported engine" >&2; exit 1; }
 echo "[OK] negative check (--engine unknown -> exit ${BAD_EXIT})"
+[[ ${BAD_K8S_EXIT} -eq 1 ]] || { echo "Expected exit code 1 for invalid k8s manifest, got ${BAD_K8S_EXIT}" >&2; exit 1; }
+echo "[OK] negative check (k8s validate invalid -> exit ${BAD_K8S_EXIT})"
 
 echo ""
 echo "All smoke tests passed!"

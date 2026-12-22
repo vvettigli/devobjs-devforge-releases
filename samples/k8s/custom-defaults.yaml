@@ -1,0 +1,4 @@
+managedBy: platform-team
+resources:
+  ingress:
+    pathType: Exact

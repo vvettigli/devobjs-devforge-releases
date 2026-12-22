@@ -1,5 +1,6 @@
 param(
-    [string]$Bin = ""
+    [string]$Bin = "",
+    [switch]$Offline
 )
 
 $ErrorActionPreference = "Stop"
@@ -103,10 +104,61 @@ try {
     }
     Write-Host "[OK] render Pebble (multi-data + include + --var + UTF-8)"
 
-    # 6. Negative check: unsupported engine exits non-zero
+    # 6. k8s generate from descriptive file + runtime --defaults override
+    $k8sOut = Invoke-Dfg -CliArgs @(
+        "k8s", "generate",
+        "-f", "samples/k8s/app.yaml",
+        "--defaults", "samples/k8s/custom-defaults.yaml"
+    )
+    if ($k8sOut.StdOut -notmatch "kind:\s*""?Deployment""?" -or $k8sOut.StdOut -notmatch "platform-team" -or $k8sOut.StdOut -notmatch "Exact") {
+        throw "Unexpected k8s generate output:`n$($k8sOut.StdOut)"
+    }
+    Write-Host "[OK] k8s generate (-f + --defaults)"
+
+    # 7. k8s validate (pipe generated multi-document YAML with --strict --offline)
+    $k8sVal = Invoke-Dfg -CliArgs @("k8s", "validate", "--strict", "--offline", "-") -StdInText $k8sOut.StdOut
+    if ($k8sVal.StdOut -notmatch "4 total, 4 valid, 0 invalid, 0 skipped") {
+        throw "Unexpected k8s validate output:`n$($k8sVal.StdOut)"
+    }
+    Write-Host "[OK] k8s validate (--strict --offline -)"
+
+    $k8sValJson = Invoke-Dfg -CliArgs @("k8s", "validate", "--strict", "--offline", "--output", "json", "-") -StdInText $k8sOut.StdOut
+    if ($k8sValJson.StdOut -notmatch '"valid"\s*:\s*4' -or $k8sValJson.StdOut -notmatch '"invalid"\s*:\s*0') {
+        throw "Unexpected k8s validate JSON output:`n$($k8sValJson.StdOut)"
+    }
+    Write-Host "[OK] k8s validate (--output json)"
+
+    # 8. Online schema download + local cache check (disabled with -Offline)
+    if ($Offline) {
+        Write-Host "[SKIP] k8s validate online schema download (-Offline)"
+    } else {
+        $tempCache = Join-Path ([System.IO.Path]::GetTempPath()) ("dfg-smoke-cache-" + [System.Guid]::NewGuid().ToString("N"))
+        try {
+            $nsYaml = "apiVersion: v1`nkind: Namespace`nmetadata:`n  name: smoke-ns`n"
+            $k8sOnline = Invoke-Dfg -CliArgs @("k8s", "validate", "--strict", "--cache-dir", $tempCache, "-") -StdInText $nsYaml
+            if ($k8sOnline.StdOut -notmatch "1 total, 1 valid, 0 invalid, 0 skipped") {
+                throw "Unexpected online k8s validate output:`n$($k8sOnline.StdOut)"
+            }
+            $cachedSchema = Join-Path $tempCache "v1.31.0-standalone-strict\namespace-v1.json"
+            if (-not (Test-Path $cachedSchema)) {
+                throw "Expected downloaded schema to be cached at: $cachedSchema"
+            }
+            Write-Host "[OK] k8s validate online schema download + cache (namespace-v1.json)"
+        } finally {
+            if (Test-Path $tempCache) {
+                Remove-Item -Path $tempCache -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+    }
+
+    # 9. Negative checks: unsupported engine (exit 2) and invalid k8s manifest (exit 1)
     $bad = Invoke-Dfg -CliArgs @("render", "--engine", "unknown", "-") -StdInText "hello" -AllowFailure
     if ($bad.ExitCode -eq 0) { throw "Expected non-zero exit code for unsupported engine" }
     Write-Host "[OK] negative check (--engine unknown -> exit $($bad.ExitCode))"
+
+    $badK8s = Invoke-Dfg -CliArgs @("k8s", "validate", "--strict", "--offline", "-") -StdInText "apiVersion: apps/v1`nkind: Deployment`nmetadata:`n  name: bad`nspec:`n  replicas: `"two`"`n" -AllowFailure
+    if ($badK8s.ExitCode -ne 1) { throw "Expected exit code 1 for invalid k8s manifest, got $($badK8s.ExitCode)" }
+    Write-Host "[OK] negative check (k8s validate invalid -> exit $($badK8s.ExitCode))"
 
     Write-Host "`nAll smoke tests passed!"
 } finally {

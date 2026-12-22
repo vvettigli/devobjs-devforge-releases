@@ -1,0 +1,16 @@
+name: orders-api
+namespace: prod
+image: ghcr.io/devobjs/orders-api:1.2.0
+replicas: 2
+port: 8080
+service:
+  enabled: true
+  type: ClusterIP
+  port: 80
+ingress:
+  host: orders.example.com
+  path: /api
+  className: nginx
+config:
+  LOG_LEVEL: INFO
+  GREETING: "Città è così"
