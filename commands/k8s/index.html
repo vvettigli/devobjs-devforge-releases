@@ -1071,6 +1071,11 @@
 <td>Omit <code>runAsNonRoot: true</code> from Pod <code>securityContext</code></td>
 </tr>
 <tr>
+<td><code>--defaults &lt;path&gt;</code></td>
+<td>—</td>
+<td>Override built-in Kubernetes defaults (<code>apiVersion</code>, <code>kind</code>, <code>managedBy</code>, <code>pathType</code>, <code>security</code>)</td>
+</tr>
+<tr>
 <td><code>--blame</code></td>
 <td>—</td>
 <td>Print diagnostic stack trace to <code>stderr</code> on error</td>
@@ -1083,6 +1088,9 @@ dfg k8s generate --name api --image nginx:1.27 --port 80 --service --ingress-hos
 
 # Standalone ConfigMap
 dfg k8s generate --name app-config --config LOG_LEVEL=INFO --config ENV=prod
+
+# From descriptive file with runtime defaults override
+dfg k8s generate -f samples/k8s/app.yaml --defaults samples/k8s/custom-defaults.yaml
 </code></pre>
 
 

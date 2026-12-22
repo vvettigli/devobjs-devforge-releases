@@ -1022,12 +1022,7 @@
   samples/render/service.peb
 </code></pre>
 <h2 id="4-generare-manifest-kubernetes">4. Generare manifest Kubernetes</h2>
-<pre><code class="language-bash">dfg k8s generate \
-  --name api \
-  --image nginx:1.27 \
-  --port 80 \
-  --service \
-  --ingress-host api.example.com
+<pre><code class="language-bash">dfg k8s generate -f samples/k8s/app.yaml
 </code></pre>
 
 
