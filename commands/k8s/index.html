@@ -78,7 +78,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#dfg-k8s-generate" class="md-skip">
+        <a href="#dfg-k8s" class="md-skip">
           Skip to content
         </a>
       
@@ -599,6 +599,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#dfg-k8s-generate" class="md-nav__link">
+    <span class="md-ellipsis">
+      dfg k8s generate
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#synopsis" class="md-nav__link">
     <span class="md-ellipsis">
       Synopsis
@@ -622,6 +631,57 @@
       Examples
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dfg-k8s-validate" class="md-nav__link">
+    <span class="md-ellipsis">
+      dfg k8s validate
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="dfg k8s validate">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#synopsis_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Synopsis
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Options
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exit-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      Exit Codes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#examples_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Examples
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -940,6 +1000,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#dfg-k8s-generate" class="md-nav__link">
+    <span class="md-ellipsis">
+      dfg k8s generate
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#synopsis" class="md-nav__link">
     <span class="md-ellipsis">
       Synopsis
@@ -966,6 +1035,57 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#dfg-k8s-validate" class="md-nav__link">
+    <span class="md-ellipsis">
+      dfg k8s validate
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="dfg k8s validate">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#synopsis_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Synopsis
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Options
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exit-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      Exit Codes
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#examples_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Examples
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -985,8 +1105,10 @@
   
 
 
-<h1 id="dfg-k8s-generate"><code>dfg k8s generate</code></h1>
-<p>Generates deterministic, multi-document Kubernetes YAML manifests (<code>Deployment</code>, <code>Service</code>, <code>ConfigMap</code>, <code>Ingress</code>) ready for <code>kubectl apply -f -</code>.</p>
+<h1 id="dfg-k8s"><code>dfg k8s</code></h1>
+<p>Generates and validates Kubernetes YAML/JSON manifests (<code>Deployment</code>, <code>Service</code>, <code>ConfigMap</code>, <code>Ingress</code>, and custom resources/CRDs).</p>
+<hr />
+<h2 id="dfg-k8s-generate"><code>dfg k8s generate</code></h2>
 <h2 id="synopsis">Synopsis</h2>
 <pre><code class="language-text">dfg k8s generate [OPTIONS]
 </code></pre>
@@ -1091,6 +1213,107 @@ dfg k8s generate --name app-config --config LOG_LEVEL=INFO --config ENV=prod
 
 # From descriptive file with runtime defaults override
 dfg k8s generate -f samples/k8s/app.yaml --defaults samples/k8s/custom-defaults.yaml
+</code></pre>
+<hr />
+<h2 id="dfg-k8s-validate"><code>dfg k8s validate</code></h2>
+<p>Validates Kubernetes YAML/JSON manifests (files, directories, or multi-document <code>stdin</code>) against official Kubernetes JSON Schemas or custom CRD schemas.</p>
+<h3 id="synopsis_1">Synopsis</h3>
+<pre><code class="language-text">dfg k8s validate [OPTIONS] [&lt;input&gt;...]
+</code></pre>
+<h3 id="options_1">Options</h3>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Alias</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--k8s-version &lt;semver&gt;</code></td>
+<td>—</td>
+<td>Target Kubernetes version (default from <code>k8s/defaults.yaml</code>, e.g. <code>1.31.0</code>)</td>
+</tr>
+<tr>
+<td><code>--strict</code></td>
+<td>—</td>
+<td>Fail on unknown properties not defined in the schema</td>
+</tr>
+<tr>
+<td><code>--offline</code></td>
+<td>—</td>
+<td>Disable remote <code>https://</code> schema downloads (use local cache, <code>--schema-location</code>, or embedded core schemas)</td>
+</tr>
+<tr>
+<td><code>--schema-location &lt;loc&gt;</code></td>
+<td><code>-s</code></td>
+<td>Additional local schema directory or <code>https://</code> URL template. Repeatable</td>
+</tr>
+<tr>
+<td><code>--cache-dir &lt;dir&gt;</code></td>
+<td>—</td>
+<td>Local cache directory for downloaded schemas</td>
+</tr>
+<tr>
+<td><code>--ignore-missing-schemas</code></td>
+<td>—</td>
+<td>Skip resources without a matching schema instead of failing</td>
+</tr>
+<tr>
+<td><code>--output &lt;format&gt;</code></td>
+<td><code>-o</code></td>
+<td>Output format on <code>stdout</code>: <code>text</code> or <code>json</code> (default: <code>text</code>)</td>
+</tr>
+<tr>
+<td><code>--defaults &lt;path&gt;</code></td>
+<td>—</td>
+<td>Override validation defaults (<code>kubernetesVersion</code>, <code>strict</code>, <code>schemaUrlTemplate</code>, timeouts)</td>
+</tr>
+<tr>
+<td><code>--blame</code></td>
+<td>—</td>
+<td>Print diagnostic stack trace to <code>stderr</code> on error</td>
+</tr>
+<tr>
+<td><code>&lt;input&gt;...</code></td>
+<td>—</td>
+<td>Manifest files, directories, or <code>-</code> for <code>stdin</code> (default: <code>-</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="exit-codes">Exit Codes</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>All documents valid (or <code>skipped</code> with <code>--ignore-missing-schemas</code>)</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>One or more invalid manifests, missing schema, or I/O / YAML parsing error</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Invalid CLI usage, unsupported <code>--output</code>, non-<code>https://</code> schema URL, or invalid <code>--k8s-version</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="examples_1">Examples</h3>
+<pre><code class="language-bash"># Generate and validate in a single pipe (offline core schemas)
+dfg k8s generate -f samples/k8s/app.yaml | dfg k8s validate --strict --offline -
+
+# Validate a directory with machine-readable JSON output
+dfg k8s validate --strict --output json manifests/
+
+# Validate custom resources / CRDs using a local schema directory
+dfg k8s validate --schema-location ./crds/ custom-resource.yaml
 </code></pre>
 
 
