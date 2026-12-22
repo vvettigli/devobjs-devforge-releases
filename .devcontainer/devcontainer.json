@@ -1,0 +1,6 @@
+{
+  "name": "DevForge (dfg) Playground",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postAttachCommand": "bash -c 'if command -v dfg >/dev/null 2>&1; then echo \"DevForge CLI: $(dfg --version)\"; else echo \"[WARN] dfg not installed yet (no published release found).\"; fi; echo \"Try these commands:\"; echo \"  dfg convert-to --to json samples/convert/sample.yaml\"; echo \"  dfg render --data samples/render/vars.yaml --data samples/render/override.json --var app.env=qa samples/render/service.peb\"; echo \"  dfg k8s generate --name api --image nginx:1.27 --port 80 --service --ingress-host api.example.com\"'"
+}

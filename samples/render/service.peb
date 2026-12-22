@@ -1,0 +1,5 @@
+service={{ app.name }}
+env={{ app.env }}
+port={{ app.port }}
+{% include "partial.peb" %}greeting={{ greeting }}
+features={% for f in features %}{{ f }}{% if not loop.last %},{% endif %}{% endfor %}

@@ -1,0 +1,8 @@
+app:
+  name: devforge
+  env: staging
+  port: 8080
+  greeting: "Città è così"
+features:
+  - convert
+  - render
