@@ -140,6 +140,21 @@ done
 rm -rf "${TEMP_CERT_DIR}"
 echo "[OK] cert create (PEM + PKCS#12)"
 
+# 9b. Unified --options-file and @<path> argument file
+TEMP_OPTS_DIR="$(mktemp -d)"
+TEMP_OPTS_FILE="${TEMP_OPTS_DIR}/options.yaml"
+TEMP_ARGS_FILE="$(mktemp)"
+printf 'type: hex\nlength: 8\noutput: json\n' > "${TEMP_OPTS_FILE}"
+SEC_OPTS="$("${DFG_CMD[@]}" secret --options-file "${TEMP_OPTS_FILE}")"
+grep -Eq '"value"\s*:\s*"[0-9a-f]{16}"' <<<"${SEC_OPTS}"
+echo "[OK] secret (--options-file)"
+
+printf -- '--type\nhex\n--length\n8\n--output\njson\n' > "${TEMP_ARGS_FILE}"
+SEC_AT="$("${DFG_CMD[@]}" secret "@${TEMP_ARGS_FILE}")"
+grep -Eq '"value"\s*:\s*"[0-9a-f]{16}"' <<<"${SEC_AT}"
+rm -rf "${TEMP_OPTS_DIR}" "${TEMP_ARGS_FILE}"
+echo "[OK] secret (@args file)"
+
 # 10. Negative checks: unsupported engine (exit != 0), invalid k8s manifest (exit 1), malformed decode (exit 1)
 set +e
 echo "hello" | "${DFG_CMD[@]}" render --engine unknown - >/dev/null 2>&1

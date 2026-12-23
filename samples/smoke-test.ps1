@@ -188,6 +188,27 @@ try {
         }
     }
 
+    # 9b. Unified --options-file and @<path> argument file
+    $tempOptsFile = Join-Path ([System.IO.Path]::GetTempPath()) ("dfg-smoke-opts-" + [System.Guid]::NewGuid().ToString("N") + ".yaml")
+    $tempArgsFile = Join-Path ([System.IO.Path]::GetTempPath()) ("dfg-smoke-args-" + [System.Guid]::NewGuid().ToString("N") + ".txt")
+    try {
+        Set-Content -Path $tempOptsFile -Value "type: hex`nlength: 8`noutput: json`n" -Encoding UTF8
+        $secOpts = Invoke-Dfg -CliArgs @("secret", "--options-file", $tempOptsFile)
+        if ($secOpts.StdOut -notmatch '"value"\s*:\s*"[0-9a-f]{16}"') {
+            throw "Unexpected secret --options-file output:`n$($secOpts.StdOut)"
+        }
+        Write-Host "[OK] secret (--options-file)"
+
+        Set-Content -Path $tempArgsFile -Value "--type`nhex`n--length`n8`n--output`njson`n" -Encoding UTF8
+        $secAt = Invoke-Dfg -CliArgs @("secret", "@$tempArgsFile")
+        if ($secAt.StdOut -notmatch '"value"\s*:\s*"[0-9a-f]{16}"') {
+            throw "Unexpected secret @args output:`n$($secAt.StdOut)"
+        }
+        Write-Host "[OK] secret (@args file)"
+    } finally {
+        Remove-Item -Path $tempOptsFile, $tempArgsFile -Force -ErrorAction SilentlyContinue
+    }
+
     # 10. Negative checks: unsupported engine (exit 2), invalid k8s manifest (exit 1), malformed decode (exit 1)
     $bad = Invoke-Dfg -CliArgs @("render", "--engine", "unknown", "-") -StdInText "hello" -AllowFailure
     if ($bad.ExitCode -eq 0) { throw "Expected non-zero exit code for unsupported engine" }
