@@ -115,17 +115,46 @@ else
   echo "[OK] k8s validate online schema download + cache (namespace-v1.json)"
 fi
 
-# 9. Negative checks: unsupported engine (exit != 0) and invalid k8s manifest (exit 1)
+# 9. secret, encode/decode, and cert create (X.509 PEM + PKCS#12)
+SEC_OUT="$("${DFG_CMD[@]}" secret --type hex --length 16 --output json)"
+grep -Eq '"type"\s*:\s*"hex"' <<<"${SEC_OUT}"
+grep -Eq '"value"\s*:\s*"[0-9a-f]{32}"' <<<"${SEC_OUT}"
+echo "[OK] secret (--type hex --length 16 --output json)"
+
+ENC_OUT="$(printf 'Città è così' | "${DFG_CMD[@]}" encode --codec base64url --no-padding -)"
+DEC_OUT="$(printf '%s' "${ENC_OUT}" | "${DFG_CMD[@]}" decode --codec base64url -)"
+[[ "${DEC_OUT}" == "Città è così" ]] || { echo "Unexpected encode/decode round-trip: ${DEC_OUT}" >&2; exit 1; }
+echo "[OK] encode/decode (--codec base64url UTF-8 round-trip)"
+
+TEMP_CERT_DIR="$(mktemp -d)"
+"${DFG_CMD[@]}" cert create \
+  --cn localhost \
+  --san DNS:localhost \
+  --san IP:127.0.0.1 \
+  --pkcs12 \
+  --p12-password changeit \
+  --out-dir "${TEMP_CERT_DIR}" >/dev/null
+for f in tls.key tls.pub tls.crt tls.p12; do
+  [[ -f "${TEMP_CERT_DIR}/${f}" ]] || { echo "Expected generated cert file missing: ${f}" >&2; rm -rf "${TEMP_CERT_DIR}"; exit 1; }
+done
+rm -rf "${TEMP_CERT_DIR}"
+echo "[OK] cert create (PEM + PKCS#12)"
+
+# 10. Negative checks: unsupported engine (exit != 0), invalid k8s manifest (exit 1), malformed decode (exit 1)
 set +e
 echo "hello" | "${DFG_CMD[@]}" render --engine unknown - >/dev/null 2>&1
 BAD_EXIT=$?
 printf 'apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: bad\nspec:\n  replicas: "two"\n' | "${DFG_CMD[@]}" k8s validate --strict --offline - >/dev/null 2>&1
 BAD_K8S_EXIT=$?
+"${DFG_CMD[@]}" decode --codec hex not-hex >/dev/null 2>&1
+BAD_DEC_EXIT=$?
 set -e
 [[ ${BAD_EXIT} -ne 0 ]] || { echo "Expected non-zero exit code for unsupported engine" >&2; exit 1; }
 echo "[OK] negative check (--engine unknown -> exit ${BAD_EXIT})"
 [[ ${BAD_K8S_EXIT} -eq 1 ]] || { echo "Expected exit code 1 for invalid k8s manifest, got ${BAD_K8S_EXIT}" >&2; exit 1; }
 echo "[OK] negative check (k8s validate invalid -> exit ${BAD_K8S_EXIT})"
+[[ ${BAD_DEC_EXIT} -eq 1 ]] || { echo "Expected exit code 1 for malformed decode, got ${BAD_DEC_EXIT}" >&2; exit 1; }
+echo "[OK] negative check (decode malformed hex -> exit ${BAD_DEC_EXIT})"
 
 echo ""
 echo "All smoke tests passed!"

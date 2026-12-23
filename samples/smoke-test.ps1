@@ -151,7 +151,44 @@ try {
         }
     }
 
-    # 9. Negative checks: unsupported engine (exit 2) and invalid k8s manifest (exit 1)
+    # 9. secret, encode/decode, and cert create (X.509 PEM + PKCS#12)
+    $sec = Invoke-Dfg -CliArgs @("secret", "--type", "hex", "--length", "16", "--output", "json")
+    if ($sec.StdOut -notmatch '"type"\s*:\s*"hex"' -or $sec.StdOut -notmatch '"value"\s*:\s*"[0-9a-f]{32}"') {
+        throw "Unexpected secret output:`n$($sec.StdOut)"
+    }
+    Write-Host "[OK] secret (--type hex --length 16 --output json)"
+
+    $enc = Invoke-Dfg -CliArgs @("encode", "--codec", "base64url", "--no-padding", "-") -StdInText "Città è così"
+    $dec = Invoke-Dfg -CliArgs @("decode", "--codec", "base64url", "-") -StdInText $enc.StdOut
+    if ($dec.StdOut -ne "Città è così") {
+        throw "Unexpected encode/decode round-trip output: $($dec.StdOut)"
+    }
+    Write-Host "[OK] encode/decode (--codec base64url UTF-8 round-trip)"
+
+    $tempCertDir = Join-Path ([System.IO.Path]::GetTempPath()) ("dfg-smoke-cert-" + [System.Guid]::NewGuid().ToString("N"))
+    try {
+        $certOut = Invoke-Dfg -CliArgs @(
+            "cert", "create",
+            "--cn", "localhost",
+            "--san", "DNS:localhost",
+            "--san", "IP:127.0.0.1",
+            "--pkcs12",
+            "--p12-password", "changeit",
+            "--out-dir", $tempCertDir
+        )
+        foreach ($f in @("tls.key", "tls.pub", "tls.crt", "tls.p12")) {
+            if (-not (Test-Path (Join-Path $tempCertDir $f))) {
+                throw "Expected generated cert file missing: $f"
+            }
+        }
+        Write-Host "[OK] cert create (PEM + PKCS#12)"
+    } finally {
+        if (Test-Path $tempCertDir) {
+            Remove-Item -Path $tempCertDir -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+
+    # 10. Negative checks: unsupported engine (exit 2), invalid k8s manifest (exit 1), malformed decode (exit 1)
     $bad = Invoke-Dfg -CliArgs @("render", "--engine", "unknown", "-") -StdInText "hello" -AllowFailure
     if ($bad.ExitCode -eq 0) { throw "Expected non-zero exit code for unsupported engine" }
     Write-Host "[OK] negative check (--engine unknown -> exit $($bad.ExitCode))"
@@ -159,6 +196,10 @@ try {
     $badK8s = Invoke-Dfg -CliArgs @("k8s", "validate", "--strict", "--offline", "-") -StdInText "apiVersion: apps/v1`nkind: Deployment`nmetadata:`n  name: bad`nspec:`n  replicas: `"two`"`n" -AllowFailure
     if ($badK8s.ExitCode -ne 1) { throw "Expected exit code 1 for invalid k8s manifest, got $($badK8s.ExitCode)" }
     Write-Host "[OK] negative check (k8s validate invalid -> exit $($badK8s.ExitCode))"
+
+    $badDec = Invoke-Dfg -CliArgs @("decode", "--codec", "hex", "not-hex") -AllowFailure
+    if ($badDec.ExitCode -ne 1) { throw "Expected exit code 1 for malformed decode, got $($badDec.ExitCode)" }
+    Write-Host "[OK] negative check (decode malformed hex -> exit $($badDec.ExitCode))"
 
     Write-Host "`nAll smoke tests passed!"
 } finally {
