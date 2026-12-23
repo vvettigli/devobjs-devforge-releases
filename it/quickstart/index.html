@@ -693,6 +693,15 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#5-passare-parametri-da-file-path-e-options-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Passare parametri da file (@&lt;path&gt; e --options-file)
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -729,6 +738,14 @@
 </code></pre>
 <h2 id="4-generare-manifest-kubernetes">4. Generare manifest Kubernetes</h2>
 <pre><code class="language-bash">dfg k8s generate -f samples/k8s/app.yaml
+</code></pre>
+<h2 id="5-passare-parametri-da-file-path-e-options-file">5. Passare parametri da file (<code>@&lt;path&gt;</code> e <code>--options-file</code>)</h2>
+<p>Tutti i comandi <code>dfg</code> supportano sia gli argument file testuali (<code>@&lt;path&gt;</code>) sia un file strutturato <code>YAML</code>/<code>JSON</code>/<code>TOML</code>/<code>Properties</code> tramite <code>--options-file &lt;path&gt;</code> (con precedenza ai flag CLI espliciti):</p>
+<pre><code class="language-bash"># File di opzioni YAML strutturato
+dfg k8s validate --options-file validate-opts.yaml manifests/
+
+# Argument file testuale (un flag per riga)
+dfg secret @secret-args.txt
 </code></pre>
 
 

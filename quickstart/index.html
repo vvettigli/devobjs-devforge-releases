@@ -505,6 +505,15 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#5-pass-parameters-from-file-path-options-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Pass Parameters from File (@&lt;path&gt; &amp; --options-file)
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -776,6 +785,15 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#5-pass-parameters-from-file-path-options-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Pass Parameters from File (@&lt;path&gt; &amp; --options-file)
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -812,6 +830,14 @@
 </code></pre>
 <h2 id="4-generate-kubernetes-manifests">4. Generate Kubernetes Manifests</h2>
 <pre><code class="language-bash">dfg k8s generate -f samples/k8s/app.yaml
+</code></pre>
+<h2 id="5-pass-parameters-from-file-path-options-file">5. Pass Parameters from File (<code>@&lt;path&gt;</code> &amp; <code>--options-file</code>)</h2>
+<p>Every <code>dfg</code> command supports both CLI argument files (<code>@&lt;path&gt;</code>) and structured <code>YAML</code>/<code>JSON</code>/<code>TOML</code>/<code>Properties</code> options files (<code>--options-file &lt;path&gt;</code>), with explicit CLI flags taking precedence:</p>
+<pre><code class="language-bash"># Structured YAML options file
+dfg k8s validate --options-file validate-opts.yaml manifests/
+
+# Text argument file (one flag per line)
+dfg secret @secret-args.txt
 </code></pre>
 
 
