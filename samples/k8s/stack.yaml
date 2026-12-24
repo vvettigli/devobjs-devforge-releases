@@ -1,0 +1,75 @@
+defaultNamespace: default
+commonLabels:
+  app.kubernetes.io/part-of: devforge-sample
+
+configmaps:
+  - name: web-config
+    literals:
+      fromFiles:
+        - path: ./configs/app.properties
+          separator: "_"
+          uppercase: true
+      values:
+        LOG_LEVEL: INFO
+
+secrets:
+  - name: web-secret
+    type: Opaque
+    literals:
+      values:
+        API_TOKEN: sample-token-value
+
+deployments:
+  - name: web-app
+    replicas: 2
+    labels:
+      app: web-app
+    containers:
+      - name: web
+        image: ghcr.io/devobjs/web-app:1.0.0
+        ports:
+          - name: http
+            containerPort: 8080
+        envFrom:
+          configmaps:
+            - web-config
+          secrets:
+            - web-secret
+        mounts:
+          - path: /etc/app-config
+            fromConfigMap: web-config
+            readOnly: true
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 250m
+            memory: 256Mi
+        probes:
+          readiness:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+
+services:
+  - name: web-svc
+    type: ClusterIP
+    targetDeployment: web-app
+    ports:
+      - name: http
+        port: 80
+        targetPort: 8080
+
+ingresses:
+  - name: web-ingress
+    className: nginx
+    rules:
+      - host: web.example.com
+        paths:
+          - path: /
+            pathType: Prefix
+            service: web-svc
+            port: 80

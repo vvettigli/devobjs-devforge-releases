@@ -102,6 +102,18 @@ grep -Eq '"valid"\s*:\s*4' <<<"${K8S_VAL_JSON}"
 grep -Eq '"invalid"\s*:\s*0' <<<"${K8S_VAL_JSON}"
 echo "[OK] k8s validate (--output json)"
 
+# 7b. k8s stack (-f stack.yaml -> stdout + --output-dir)
+STACK_OUT="$("${DFG_CMD[@]}" k8s stack -f samples/k8s/stack.yaml)"
+grep -Eq "kind:\s*\"?Secret\"?" <<<"${STACK_OUT}"
+grep -q "APP_MODE" <<<"${STACK_OUT}"
+STACK_DIR="$(mktemp -d)"
+"${DFG_CMD[@]}" k8s stack -f samples/k8s/stack.yaml --output-dir "${STACK_DIR}"
+for sf in 01-configmap-web-config.yaml 02-secret-web-secret.yaml 03-deployment-web-app.yaml 04-service-web-svc.yaml 05-ingress-web-ingress.yaml; do
+  [[ -f "${STACK_DIR}/${sf}" ]] || { echo "Expected stack output file missing: ${sf}" >&2; rm -rf "${STACK_DIR}"; exit 1; }
+done
+rm -rf "${STACK_DIR}"
+echo "[OK] k8s stack (-f + --output-dir)"
+
 # 8. Online schema download + local cache check (disabled with --offline)
 if [[ "${OFFLINE}" == "true" ]]; then
   echo "[SKIP] k8s validate online schema download (--offline)"

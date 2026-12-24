@@ -128,6 +128,24 @@ try {
     }
     Write-Host "[OK] k8s validate (--output json)"
 
+    # 7b. k8s stack (-f stack.yaml -> stdout + --output-dir)
+    $stackOut = Invoke-Dfg -CliArgs @("k8s", "stack", "-f", "samples/k8s/stack.yaml")
+    if ($stackOut.StdOut -notmatch "kind:\s*""?Secret""?" -or $stackOut.StdOut -notmatch "APP_MODE") {
+        throw "Unexpected k8s stack output:`n$($stackOut.StdOut)"
+    }
+    $stackDir = Join-Path ([System.IO.Path]::GetTempPath()) ("dfg-stack-" + [System.Guid]::NewGuid().ToString("N"))
+    try {
+        $null = Invoke-Dfg -CliArgs @("k8s", "stack", "-f", "samples/k8s/stack.yaml", "--output-dir", $stackDir)
+        foreach ($sf in @("01-configmap-web-config.yaml", "02-secret-web-secret.yaml", "03-deployment-web-app.yaml", "04-service-web-svc.yaml", "05-ingress-web-ingress.yaml")) {
+            if (-not (Test-Path (Join-Path $stackDir $sf))) {
+                throw "Expected stack output file missing: $sf"
+            }
+        }
+    } finally {
+        if (Test-Path $stackDir) { Remove-Item -Recurse -Force $stackDir }
+    }
+    Write-Host "[OK] k8s stack (-f + --output-dir)"
+
     # 8. Online schema download + local cache check (disabled with -Offline)
     if ($Offline) {
         Write-Host "[SKIP] k8s validate online schema download (-Offline)"
