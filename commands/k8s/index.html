@@ -1198,7 +1198,7 @@ dfg k8s validate --schema-location ./crds/ custom-resource.yaml
 </code></pre>
 <hr />
 <h2 id="dfg-k8s-stack"><code>dfg k8s stack</code></h2>
-<p>Validates a compact declarative <code>stack.yaml</code> (without repetitive <code>apiVersion</code>, <code>kind</code>, <code>metadata</code> boilerplate) and generates complete Kubernetes manifests (<code>ConfigMap</code>, <code>Secret</code>, <code>Deployment</code>, <code>Service</code>, <code>Ingress</code>) to <code>stdout</code>, a single file, or per-resource files in a directory.</p>
+<p>Validates a compact declarative <code>stack.yaml</code> (without repetitive <code>apiVersion</code>, <code>kind</code>, <code>metadata</code> boilerplate) and generates complete Kubernetes manifests (<code>ConfigMap</code>, <code>Secret</code>, <code>Deployment</code>, <code>Service</code>, <code>Ingress</code>) to <code>stdout</code>, a single file, or per-resource files in a directory. <code>Service</code> and <code>Ingress</code> resources can be declared either top-level (<code>services</code>, <code>ingresses</code>) or directly nested under a <code>Deployment</code> (<code>service</code>/<code>services</code>, <code>ingress</code>/<code>ingresses</code>), inheriting its <code>namespace</code> and <code>selector</code>.</p>
 <h3 id="synopsis_2">Synopsis</h3>
 <pre><code class="language-text">dfg k8s stack [OPTIONS]
 </code></pre>
@@ -1225,7 +1225,7 @@ dfg k8s validate --schema-location ./crds/ custom-resource.yaml
 <tr>
 <td><code>--output-dir &lt;dir&gt;</code></td>
 <td>—</td>
-<td>Write deterministic per-resource files (<code>01-configmap-...yaml</code>, etc.) into <code>&lt;dir&gt;</code></td>
+<td>Write deterministic per-resource files into <code>&lt;dir&gt;</code> (customizable in <code>stack.yaml</code> via <code>output.byType</code> with <code>{name}</code>/<code>{namespace}</code>/<code>{kind}</code> and per-resource <code>outputFile</code>)</td>
 </tr>
 <tr>
 <td><code>--allow-external-refs</code></td>

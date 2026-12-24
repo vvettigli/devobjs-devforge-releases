@@ -1017,7 +1017,7 @@ dfg k8s validate --schema-location ./crds/ custom-resource.yaml
 </code></pre>
 <hr />
 <h2 id="dfg-k8s-stack"><code>dfg k8s stack</code></h2>
-<p>Valida uno schema dichiarativo compatto <code>stack.yaml</code> (senza boilerplate ripetitivo <code>apiVersion</code>, <code>kind</code>, <code>metadata</code>) e genera i manifest Kubernetes completi (<code>ConfigMap</code>, <code>Secret</code>, <code>Deployment</code>, <code>Service</code>, <code>Ingress</code>) su <code>stdout</code>, su un singolo file oppure come file singoli in una directory.</p>
+<p>Valida uno schema dichiarativo compatto <code>stack.yaml</code> (senza boilerplate ripetitivo <code>apiVersion</code>, <code>kind</code>, <code>metadata</code>) e genera i manifest Kubernetes completi (<code>ConfigMap</code>, <code>Secret</code>, <code>Deployment</code>, <code>Service</code>, <code>Ingress</code>) su <code>stdout</code>, su un singolo file oppure come file singoli in una directory. <code>Service</code> e <code>Ingress</code> possono essere dichiarati sia a livello top-level (<code>services</code>, <code>ingresses</code>) sia direttamente annidati dentro un <code>Deployment</code> (<code>service</code>/<code>services</code>, <code>ingress</code>/<code>ingresses</code>), ereditandone <code>namespace</code> e <code>selector</code>.</p>
 <h3 id="sintassi_2">Sintassi</h3>
 <pre><code class="language-text">dfg k8s stack [OPTIONS]
 </code></pre>
@@ -1044,7 +1044,7 @@ dfg k8s validate --schema-location ./crds/ custom-resource.yaml
 <tr>
 <td><code>--output-dir &lt;dir&gt;</code></td>
 <td>—</td>
-<td>Scrive file singoli ordinati deterministicamente (<code>01-configmap-...yaml</code>, ecc.) in <code>&lt;dir&gt;</code></td>
+<td>Scrive file singoli deterministici in <code>&lt;dir&gt;</code> (personalizzabili in <code>stack.yaml</code> con <code>output.byType</code> usando <code>{name}</code>/<code>{namespace}</code>/<code>{kind}</code> e <code>outputFile</code> su singola risorsa)</td>
 </tr>
 <tr>
 <td><code>--allow-external-refs</code></td>
