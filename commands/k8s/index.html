@@ -667,6 +667,48 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#dfg-k8s-stack" class="md-nav__link">
+    <span class="md-ellipsis">
+      dfg k8s stack
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="dfg k8s stack">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#synopsis_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      Synopsis
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      Options
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#examples_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      Examples
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -871,6 +913,48 @@
         
           <li class="md-nav__item">
   <a href="#examples_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Examples
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dfg-k8s-stack" class="md-nav__link">
+    <span class="md-ellipsis">
+      dfg k8s stack
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="dfg k8s stack">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#synopsis_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      Synopsis
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      Options
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#examples_2" class="md-nav__link">
     <span class="md-ellipsis">
       Examples
     </span>
@@ -1111,6 +1195,74 @@ dfg k8s validate --strict --output json manifests/
 
 # Validate custom resources / CRDs using a local schema directory
 dfg k8s validate --schema-location ./crds/ custom-resource.yaml
+</code></pre>
+<hr />
+<h2 id="dfg-k8s-stack"><code>dfg k8s stack</code></h2>
+<p>Validates a compact declarative <code>stack.yaml</code> (without repetitive <code>apiVersion</code>, <code>kind</code>, <code>metadata</code> boilerplate) and generates complete Kubernetes manifests (<code>ConfigMap</code>, <code>Secret</code>, <code>Deployment</code>, <code>Service</code>, <code>Ingress</code>) to <code>stdout</code>, a single file, or per-resource files in a directory.</p>
+<h3 id="synopsis_2">Synopsis</h3>
+<pre><code class="language-text">dfg k8s stack [OPTIONS]
+</code></pre>
+<h3 id="options_2">Options</h3>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Alias</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--file &lt;path&gt;</code></td>
+<td><code>-f</code></td>
+<td>Stack input file (<code>YAML</code> or <code>JSON</code>) or <code>-</code> for <code>stdin</code></td>
+</tr>
+<tr>
+<td><code>--output &lt;file&gt;</code></td>
+<td><code>-o</code></td>
+<td>Write all manifests (<code>---</code> stream) to a single <code>UTF-8</code> file</td>
+</tr>
+<tr>
+<td><code>--output-dir &lt;dir&gt;</code></td>
+<td>—</td>
+<td>Write deterministic per-resource files (<code>01-configmap-...yaml</code>, etc.) into <code>&lt;dir&gt;</code></td>
+</tr>
+<tr>
+<td><code>--allow-external-refs</code></td>
+<td>—</td>
+<td>Allow references to <code>ConfigMap</code>, <code>Secret</code>, or <code>Service</code> resources not defined in <code>stack.yaml</code></td>
+</tr>
+<tr>
+<td><code>--allow-root</code></td>
+<td>—</td>
+<td>Omit <code>runAsNonRoot: true</code> from Pod <code>securityContext</code></td>
+</tr>
+<tr>
+<td><code>--defaults &lt;path&gt;</code></td>
+<td>—</td>
+<td>Override built-in Kubernetes defaults (<code>YAML</code>, <code>JSON</code>, or <code>TOML</code>)</td>
+</tr>
+<tr>
+<td><code>--options-file &lt;path&gt;</code></td>
+<td>—</td>
+<td>Structured options file (<code>YAML</code>, <code>JSON</code>, <code>TOML</code>, <code>Properties</code>)</td>
+</tr>
+<tr>
+<td><code>--blame</code></td>
+<td>—</td>
+<td>Print diagnostic stack trace to <code>stderr</code> on error (secrets are never logged)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="examples_2">Examples</h3>
+<pre><code class="language-bash"># Generate multi-document YAML stream and validate in a single pipe
+dfg k8s stack -f samples/k8s/stack.yaml | dfg k8s validate --strict --offline -
+
+# Write a single combined manifest file
+dfg k8s stack -f samples/k8s/stack.yaml -o manifests.yaml
+
+# Write ordered per-resource files for GitOps
+dfg k8s stack -f samples/k8s/stack.yaml --output-dir ./manifests
 </code></pre>
 
 
