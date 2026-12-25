@@ -2,82 +2,90 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/installation/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/playground/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/quickstart/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/commands/cert/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/commands/convert-to/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
+    </url>
+    <url>
+         <loc>https://vvettigli.github.io/devobjs-devforge-releases/commands/diff/</loc>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/commands/encode-decode/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/commands/k8s/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/commands/render/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/commands/secret/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/it/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/it/installation/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/it/playground/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/it/quickstart/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/it/commands/cert/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/it/commands/convert-to/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
+    </url>
+    <url>
+         <loc>https://vvettigli.github.io/devobjs-devforge-releases/it/commands/diff/</loc>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/it/commands/encode-decode/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/it/commands/k8s/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/it/commands/render/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
     <url>
          <loc>https://vvettigli.github.io/devobjs-devforge-releases/it/commands/secret/</loc>
-         <lastmod>2026-12-24</lastmod>
+         <lastmod>2026-12-25</lastmod>
     </url>
 </urlset>
