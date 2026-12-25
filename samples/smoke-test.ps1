@@ -223,6 +223,23 @@ try {
             throw "Unexpected secret @args output:`n$($secAt.StdOut)"
         }
         Write-Host "[OK] secret (@args file)"
+
+    # 9c. semantic diff (equivalent cross-format -> exit 0, diff -> exit 1 + JSON)
+    $diffEq = Invoke-Dfg -CliArgs @("diff", "samples/convert/sample.yaml", "samples/convert/sample.yaml")
+    if ($diffEq.StdOut.Trim().Length -ne 0) {
+        throw "Expected empty diff for identical files, got:`n$($diffEq.StdOut)"
+    }
+    $diffTemp = Join-Path ([System.IO.Path]::GetTempPath()) ("dfg-diff-" + [System.Guid]::NewGuid().ToString("N") + ".json")
+    try {
+        '{"name":"devforge-changed","port":"8080"}' | Set-Content -Path $diffTemp -Encoding UTF8
+        $diffOut = Invoke-Dfg -CliArgs @("diff", "--output", "json", "--no-fail-on-diff", "samples/convert/sample.yaml", $diffTemp)
+        if ($diffOut.StdOut -notmatch '"hasChanges"\s*:\s*true') {
+            throw "Expected hasChanges=true in diff JSON output:`n$($diffOut.StdOut)"
+        }
+    } finally {
+        if (Test-Path $diffTemp) { Remove-Item -Force $diffTemp }
+    }
+    Write-Host "[OK] diff (semantic + --output json)"
     } finally {
         Remove-Item -Path $tempOptsFile, $tempArgsFile -Force -ErrorAction SilentlyContinue
     }

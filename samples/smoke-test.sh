@@ -167,6 +167,16 @@ grep -Eq '"value"\s*:\s*"[0-9a-f]{16}"' <<<"${SEC_AT}"
 rm -rf "${TEMP_OPTS_DIR}" "${TEMP_ARGS_FILE}"
 echo "[OK] secret (@args file)"
 
+# 9c. semantic diff (equivalent -> exit 0, diff -> JSON)
+DIFF_EQ="$("${DFG_CMD[@]}" diff samples/convert/sample.yaml samples/convert/sample.yaml)"
+[[ -z "${DIFF_EQ}" ]] || { echo "Expected empty diff for identical files" >&2; exit 1; }
+DIFF_TMP_DIR="$(mktemp -d)"
+printf '{"name":"devforge-changed","port":"8080"}\n' > "${DIFF_TMP_DIR}/changed.json"
+DIFF_JSON="$("${DFG_CMD[@]}" diff --output json --no-fail-on-diff samples/convert/sample.yaml "${DIFF_TMP_DIR}/changed.json")"
+grep -Eq '"hasChanges"\s*:\s*true' <<<"${DIFF_JSON}"
+rm -rf "${DIFF_TMP_DIR}"
+echo "[OK] diff (semantic + --output json)"
+
 # 10. Negative checks: unsupported engine (exit != 0), invalid k8s manifest (exit 1), malformed decode (exit 1)
 set +e
 echo "hello" | "${DFG_CMD[@]}" render --engine unknown - >/dev/null 2>&1
