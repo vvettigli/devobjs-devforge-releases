@@ -803,6 +803,30 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#come-scrivere-il-file-di-input-stackyaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      Come scrivere il file di input (stack.yaml)
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Come scrivere il file di input (stack.yaml)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#esempio-completo" class="md-nav__link">
+    <span class="md-ellipsis">
+      Esempio Completo
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1114,6 +1138,110 @@ dfg k8s stack -f samples/k8s/stack.yaml -o manifests.yaml
 
 # Scrivi file singoli ordinati per GitOps
 dfg k8s stack -f samples/k8s/stack.yaml --output-dir ./manifests
+</code></pre>
+<h3 id="come-scrivere-il-file-di-input-stackyaml">Come scrivere il file di input (<code>stack.yaml</code>)</h3>
+<p>Un file <code>stack.yaml</code> (o <code>.json</code>) descrive un intero stack applicativo senza <code>apiVersion</code>, <code>kind</code> e <code>metadata</code> ripetitivi:</p>
+<ul>
+<li><strong>Impostazioni globali</strong>:</li>
+<li><code>defaultNamespace</code>: <code>metadata.namespace</code> applicato a tutte le risorse se non sovrascritto localmente.</li>
+<li><code>commonLabels</code>: label aggiunte a <code>metadata.labels</code> (e <code>template.metadata.labels</code> dei Pod) di tutte le risorse generate.</li>
+<li><code>output.byType</code>: percorsi di destinazione opzionali per tipologia (<code>configmaps</code>, <code>secrets</code>, <code>deployments</code>, <code>services</code>, <code>ingresses</code>) usati con <code>--output-dir</code>. Supporta i placeholder <code>{name}</code>, <code>{namespace}</code> e <code>{kind}</code>; senza <code>{name}</code>, tutte le risorse di quella tipologia confluiscono in un unico file YAML multi-documento.</li>
+<li><strong><code>outputFile</code> per singola risorsa</strong>: percorso relativo opzionale dentro <code>--output-dir</code> che sovrascrive <code>output.byType</code> e il naming di default (<code>01-configmap-&lt;name&gt;.yaml</code>, ecc.).</li>
+<li><strong><code>configmaps</code></strong>: <code>files</code> (<code>{ name, path }</code>), <code>literals.fromFiles</code> (<code>.properties</code>, <code>.env</code>, <code>.json</code>, <code>.yaml</code>, <code>.toml</code>, con <code>separator</code> e <code>uppercase</code> opzionali) e <code>literals.values</code> inline.</li>
+<li><strong><code>secrets</code></strong>: <code>type</code> (default <code>Opaque</code>), <code>files</code> e <code>literals.fromFiles</code> con <code>encoded: true</code> (Base64 già codificato) o <code>false</code> (codifica automatica UTF-8), e <code>literals.values</code>.</li>
+<li><strong><code>deployments</code></strong>: <code>containers[]</code> multi-container (<code>ports</code>, <code>envFrom</code>, <code>env</code> diretto o <code>fromSecret</code>/<code>fromConfigMap</code>, <code>mounts</code> con generazione deduplicata di <code>volumes</code> + <code>volumeMounts</code>, <code>resources</code>, <code>probes</code>), <code>imagePullSecrets</code>, più <code>service</code>/<code>services</code> e <code>ingress</code>/<code>ingresses</code> inline (che ereditano automaticamente <code>namespace</code> e <code>selector</code>).</li>
+<li><strong><code>services</code> e <code>ingresses</code> top-level</strong>: <code>services</code> risolve automaticamente il <code>selector</code> da <code>targetDeployment</code> (o <code>selector</code> esplicito); <code>ingresses</code> supporta <code>className</code>, <code>annotations</code>, <code>tls</code> e <code>rules</code>.</li>
+</ul>
+<h4 id="esempio-completo">Esempio Completo</h4>
+<pre><code class="language-yaml">defaultNamespace: default
+commonLabels:
+  app.kubernetes.io/part-of: my-suite
+
+output:
+  byType:
+    configmaps: config/all-configmaps.yaml
+    deployments: workloads/{namespace}/{name}.yaml
+
+configmaps:
+  - name: app-config
+    files:
+      - name: nginx.conf
+        path: ./configs/nginx.conf
+    literals:
+      fromFiles:
+        - ./configs/app.properties
+        - path: ./configs/settings.json
+          separator: &quot;_&quot;
+          uppercase: true
+      values:
+        APP_ENV: production
+
+secrets:
+  - name: app-secret
+    type: Opaque
+    files:
+      - name: tls.crt
+        path: ./certs/server.crt.b64
+        encoded: true
+    literals:
+      fromFiles:
+        - path: ./secrets/db.env
+          encoded: true
+      values:
+        API_TOKEN: valore-in-chiaro
+
+deployments:
+  - name: my-app
+    namespace: production
+    replicas: 2
+    labels:
+      app: my-app
+    containers:
+      - name: web
+        image: ghcr.io/org/my-app:1.2.3
+        ports:
+          - name: http
+            containerPort: 8080
+        envFrom:
+          configmaps: [app-config]
+          secrets: [app-secret]
+        env:
+          JAVA_OPTS: &quot;-Xmx512m&quot;
+          DB_PASS:
+            fromSecret: app-secret
+            key: DB_PASSWORD
+        mounts:
+          - path: /etc/nginx/nginx.conf
+            subPath: nginx.conf
+            fromConfigMap: app-config
+            readOnly: true
+        resources:
+          requests:
+            cpu: &quot;100m&quot;
+            memory: &quot;256Mi&quot;
+          limits:
+            cpu: &quot;500m&quot;
+            memory: &quot;512Mi&quot;
+        probes:
+          readiness:
+            httpGet:
+              path: /health/ready
+              port: 8080
+    service:
+      outputFile: network/my-app-svc.yaml
+      type: ClusterIP
+      ports:
+        - name: http
+          port: 80
+          targetPort: 8080
+    ingress:
+      className: nginx
+      rules:
+        - host: app.example.com
+          paths:
+            - path: /
+              pathType: Prefix
+              port: 80
 </code></pre>
 
 

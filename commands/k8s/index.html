@@ -726,6 +726,30 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#stack-input-file-stackyaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      Stack Input File (stack.yaml)
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Stack Input File (stack.yaml)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#complete-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      Complete Example
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -981,6 +1005,30 @@
       Examples
     </span>
   </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stack-input-file-stackyaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      Stack Input File (stack.yaml)
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Stack Input File (stack.yaml)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#complete-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      Complete Example
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -1295,6 +1343,110 @@ dfg k8s stack -f samples/k8s/stack.yaml -o manifests.yaml
 
 # Write ordered per-resource files for GitOps
 dfg k8s stack -f samples/k8s/stack.yaml --output-dir ./manifests
+</code></pre>
+<h3 id="stack-input-file-stackyaml">Stack Input File (<code>stack.yaml</code>)</h3>
+<p>A <code>stack.yaml</code> (or <code>.json</code>) file describes a full application stack without repetitive <code>apiVersion</code>, <code>kind</code>, and <code>metadata</code> boilerplate:</p>
+<ul>
+<li><strong>Global settings</strong>:</li>
+<li><code>defaultNamespace</code>: default <code>metadata.namespace</code> applied to all resources unless overridden locally.</li>
+<li><code>commonLabels</code>: labels merged into <code>metadata.labels</code> (and Pod <code>template.metadata.labels</code>) across all generated resources.</li>
+<li><code>output.byType</code>: optional destination paths per resource type (<code>configmaps</code>, <code>secrets</code>, <code>deployments</code>, <code>services</code>, <code>ingresses</code>) used with <code>--output-dir</code>. Supports <code>{name}</code>, <code>{namespace}</code>, and <code>{kind}</code> placeholders; omitting <code>{name}</code> groups all resources of that type into a single multi-document YAML file.</li>
+<li><strong>Per-resource <code>outputFile</code></strong>: optional relative path inside <code>--output-dir</code> that overrides <code>output.byType</code> and default naming (<code>01-configmap-&lt;name&gt;.yaml</code>, etc.).</li>
+<li><strong><code>configmaps</code></strong>: <code>files</code> (<code>{ name, path }</code>), <code>literals.fromFiles</code> (<code>.properties</code>, <code>.env</code>, <code>.json</code>, <code>.yaml</code>, <code>.toml</code>, with optional <code>separator</code> and <code>uppercase</code>), and inline <code>literals.values</code>.</li>
+<li><strong><code>secrets</code></strong>: <code>type</code> (default <code>Opaque</code>), <code>files</code> and <code>literals.fromFiles</code> with <code>encoded: true</code> (pre-encoded Base64) or <code>false</code> (auto-encoded UTF-8), and <code>literals.values</code>.</li>
+<li><strong><code>deployments</code></strong>: multi-container <code>containers[]</code> (<code>ports</code>, <code>envFrom</code>, <code>env</code> direct or <code>fromSecret</code>/<code>fromConfigMap</code>, <code>mounts</code> generating deduplicated <code>volumes</code> + <code>volumeMounts</code>, <code>resources</code>, <code>probes</code>), <code>imagePullSecrets</code>, plus optional inline <code>service</code>/<code>services</code> and <code>ingress</code>/<code>ingresses</code> (inheriting <code>namespace</code> and <code>selector</code> automatically).</li>
+<li><strong>Top-level <code>services</code> &amp; <code>ingresses</code></strong>: <code>services</code> resolve <code>selector</code> automatically from <code>targetDeployment</code> (or explicit <code>selector</code>); <code>ingresses</code> support <code>className</code>, <code>annotations</code>, <code>tls</code>, and <code>rules</code>.</li>
+</ul>
+<h4 id="complete-example">Complete Example</h4>
+<pre><code class="language-yaml">defaultNamespace: default
+commonLabels:
+  app.kubernetes.io/part-of: my-suite
+
+output:
+  byType:
+    configmaps: config/all-configmaps.yaml
+    deployments: workloads/{namespace}/{name}.yaml
+
+configmaps:
+  - name: app-config
+    files:
+      - name: nginx.conf
+        path: ./configs/nginx.conf
+    literals:
+      fromFiles:
+        - ./configs/app.properties
+        - path: ./configs/settings.json
+          separator: &quot;_&quot;
+          uppercase: true
+      values:
+        APP_ENV: production
+
+secrets:
+  - name: app-secret
+    type: Opaque
+    files:
+      - name: tls.crt
+        path: ./certs/server.crt.b64
+        encoded: true
+    literals:
+      fromFiles:
+        - path: ./secrets/db.env
+          encoded: true
+      values:
+        API_TOKEN: plaintext-value
+
+deployments:
+  - name: my-app
+    namespace: production
+    replicas: 2
+    labels:
+      app: my-app
+    containers:
+      - name: web
+        image: ghcr.io/org/my-app:1.2.3
+        ports:
+          - name: http
+            containerPort: 8080
+        envFrom:
+          configmaps: [app-config]
+          secrets: [app-secret]
+        env:
+          JAVA_OPTS: &quot;-Xmx512m&quot;
+          DB_PASS:
+            fromSecret: app-secret
+            key: DB_PASSWORD
+        mounts:
+          - path: /etc/nginx/nginx.conf
+            subPath: nginx.conf
+            fromConfigMap: app-config
+            readOnly: true
+        resources:
+          requests:
+            cpu: &quot;100m&quot;
+            memory: &quot;256Mi&quot;
+          limits:
+            cpu: &quot;500m&quot;
+            memory: &quot;512Mi&quot;
+        probes:
+          readiness:
+            httpGet:
+              path: /health/ready
+              port: 8080
+    service:
+      outputFile: network/my-app-svc.yaml
+      type: ClusterIP
+      ports:
+        - name: http
+          port: 80
+          targetPort: 8080
+    ingress:
+      className: nginx
+      rules:
+        - host: app.example.com
+          paths:
+            - path: /
+              pathType: Prefix
+              port: 80
 </code></pre>
 
 
